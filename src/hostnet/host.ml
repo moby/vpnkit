@@ -1249,9 +1249,11 @@ module Time = struct
         | Ok timer -> (
             match
               Luv.Timer.start timer (Duration.to_ms ns) (fun () ->
-                  return (Ok ()))
+                  Luv.Handle.close timer (fun () -> return (Ok ())))
             with
-            | Error err -> return (Error (`Msg (Luv.Error.strerror err)))
+            | Error err ->
+                Luv.Handle.close timer (fun () ->
+                    return (Error (`Msg (Luv.Error.strerror err))))
             | Ok () -> ()))
     >>*= fun() ->
     Lwt.return_unit
